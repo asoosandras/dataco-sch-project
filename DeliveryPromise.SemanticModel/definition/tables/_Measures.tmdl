@@ -1,0 +1,351 @@
+/// All measures, grouped in display folders.
+table _Measures
+	lineageTag: e42fce92-cf70-58c2-ae74-d7cea1bc3e57
+
+	/// All orders, including cancelled shipments.
+	measure Orders = COUNTROWS ( Orders )
+		formatString: #,0
+		displayFolder: 1 Service
+		lineageTag: a9110693-f4f1-5d3e-b113-e5defcb3ea95
+
+	/// Orders that shipped. Cancelled shipments are excluded, because they cannot be late or on time.
+	measure 'Shipped Orders' = CALCULATE ( COUNTROWS ( Orders ), Orders[Is Shipped] = 1 )
+		formatString: #,0
+		displayFolder: 1 Service
+		lineageTag: 6d79d03f-f32e-5565-86ee-0ae83468ba16
+
+	/// Shipped orders that took longer than promised.
+	measure 'Late Orders' = CALCULATE ( [Shipped Orders], Orders[Days Over Promise] > 0 )
+		formatString: #,0
+		displayFolder: 1 Service
+		lineageTag: b849ec12-cce9-5d23-ae47-c16e8c5bd0e3
+
+	/// Late orders / shipped orders.
+	measure 'Late Rate' = DIVIDE ( [Late Orders], [Shipped Orders] )
+		formatString: 0.0%
+		displayFolder: 1 Service
+		lineageTag: fe070f91-bde0-5ce2-8fc9-e29075f2d4f7
+
+	/// Share of shipped orders delivered within the promise.
+	measure 'On-Time Rate' = DIVIDE ( [Shipped Orders] - [Late Orders], [Shipped Orders] )
+		formatString: 0.0%
+		displayFolder: 1 Service
+		lineageTag: 9791d405-ace9-540e-8f5f-8b9d24a13132
+
+	/// Average actual shipping days per shipped order.
+	measure 'Avg Actual Days' = CALCULATE ( AVERAGE ( Orders[Actual Days] ), Orders[Is Shipped] = 1 )
+		formatString: 0.0
+		displayFolder: 1 Service
+		lineageTag: 53988ac4-af54-5c34-bd5d-d9965c6d7702
+
+	/// Average promise, weighted by shipped orders.
+	measure 'Avg Promised Days' = DIVIDE ( SUMX ( 'Shipping Mode', 'Shipping Mode'[Promised Days] * [Shipped Orders] ), [Shipped Orders] )
+		formatString: 0.0
+		displayFolder: 1 Service
+		lineageTag: e4250be4-9e26-5125-bb1a-2198e7fa29e8
+
+	/// Orders that one extra promised day would have turned on time.
+	measure 'Late by Exactly 1 Day' = CALCULATE ( [Shipped Orders], Orders[Days Over Promise] = 1 )
+		formatString: #,0
+		displayFolder: 1 Service
+		lineageTag: 5301ad8e-f812-5f49-9b73-9c28d85a34de
+
+	/// Share of shipped orders that one extra promised day would turn from late to on time.
+	measure 'Fixed by +1 Day' = DIVIDE ( [Late by Exactly 1 Day], [Shipped Orders] )
+		formatString: 0%
+		displayFolder: 1 Service
+		lineageTag: bb88dc15-670b-5107-8fb0-02ccec9d66ce
+
+	/// Net sales of late orders. This is exposure, not lost revenue.
+	measure 'Net Sales on Late Orders' = CALCULATE ( SUM ( Orders[Net Sales Amount] ), Orders[Days Over Promise] > 0, Orders[Is Shipped] = 1 )
+		formatString: $#,0
+		displayFolder: 1 Service
+		lineageTag: 0b2766d8-ec62-53d0-ac1b-a578fb8837a4
+
+	/// Net sales at order grain.
+	measure 'Order Net Sales' = SUM ( Orders[Net Sales Amount] )
+		formatString: $#,0.00
+		displayFolder: 1 Service
+		lineageTag: 2c8cefee-5796-50db-b921-65e217404f63
+
+	/// Profit at order grain.
+	measure 'Order Profit' = SUM ( Orders[Profit Amount] )
+		formatString: $#,0.00
+		displayFolder: 1 Service
+		lineageTag: f3c11cf7-4497-5ffa-b835-ca6cda43fe4e
+
+	/// Share of shipped orders by actual shipping days.
+	measure 'Share of Shipped' = DIVIDE ( [Shipped Orders], CALCULATE ( [Shipped Orders], REMOVEFILTERS ( Orders[Actual Days] ) ) )
+		formatString: 0%
+		displayFolder: 2 Root cause
+		lineageTag: a8516617-5ec6-526e-ab9b-7edb08733339
+
+	/// Late rate for whichever lens and item is in context.
+	measure 'Lens Late Rate' =
+			SWITCH (
+				SELECTEDVALUE ( Lens[Lens] ),
+				"Service level", CALCULATE ( [Late Rate], TREATAS ( VALUES ( Lens[Item] ), 'Shipping Mode'[Shipping Mode] ) ),
+				"Region", CALCULATE ( [Late Rate], TREATAS ( VALUES ( Lens[Item] ), Geography[Region] ) ),
+				"Quarter", CALCULATE ( [Late Rate], TREATAS ( VALUES ( Lens[Item] ), 'Date'[Quarter] ) ),
+				"Weekday", CALCULATE ( [Late Rate], TREATAS ( VALUES ( Lens[Item] ), 'Date'[Weekday] ) ),
+				"Market", CALCULATE ( [Late Rate], TREATAS ( VALUES ( Lens[Item] ), Geography[Market] ) ),
+				"Segment", CALCULATE ( [Late Rate], TREATAS ( VALUES ( Lens[Item] ), Segment[Segment] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 2 Root cause
+		lineageTag: 57ab63ee-b6a4-5606-8a76-09d80e0a0fa8
+
+	/// Late-rate gap between the best and worst item of a lens, in percentage points.
+	measure 'Lens Gap (pp)' = 100 * ( MAXX ( VALUES ( Lens[Item] ), [Lens Late Rate] ) - MINX ( VALUES ( Lens[Item] ), [Lens Late Rate] ) )
+		formatString: 0.0
+		displayFolder: 2 Root cause
+		lineageTag: 2cb98d1c-2f04-5dda-9f1d-9fc875c6dafa
+
+	/// SVG strip. Dots show when orders arrive; the shaded area is the promise.
+	measure 'Promise vs Reality' =
+			VAR _promise = SELECTEDVALUE ( 'Shipping Mode'[Promised Days] )
+			VAR _total = [Shipped Orders]
+			VAR _dots =
+				CONCATENATEX (
+					GENERATESERIES ( 0, 6, 1 ),
+					VAR _d = [Value]
+					VAR _share = DIVIDE ( CALCULATE ( [Shipped Orders], Orders[Actual Days] = _d ), _total, 0 )
+					VAR _x = 30 + _d * 60
+					VAR _colour = IF ( _d > _promise, "rgb(217,72,59)", "rgb(37,125,224)" )
+					RETURN
+						IF (
+							_share > 0,
+							"<circle cx='" & _x & "' cy='24' r='" & FORMAT ( 4 + 17 * SQRT ( _share ), "0.0", "en-US" ) & "' fill='" & _colour & "'/>"
+								& "<text x='" & _x & "' y='58' text-anchor='middle' font-family='Segoe UI' font-size='11' fill='rgb(51,51,51)'>" & _d & "d: " & FORMAT ( _share, "0%", "en-US" ) & "</text>",
+							"<circle cx='" & _x & "' cy='24' r='2' fill='rgb(197,202,211)'/>"
+						),
+					"", [Value], ASC
+				)
+			RETURN
+				IF (
+					HASONEVALUE ( 'Shipping Mode'[Shipping Mode] ) && _total > 0,
+					"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='430' height='64' viewBox='0 0 430 64'>"
+						& "<rect x='2' y='2' width='" & ( 58 + _promise * 60 ) & "' height='44' rx='6' fill='rgb(230,239,251)'/>"
+						& "<line x1='" & ( 60 + _promise * 60 ) & "' x2='" & ( 60 + _promise * 60 ) & "' y1='0' y2='48' stroke='rgb(27,42,65)' stroke-width='2'/>"
+						& _dots & "</svg>"
+				)
+		displayFolder: 2 Root cause
+		lineageTag: 8749ade7-8259-591b-b209-1cbfd5317437
+		dataCategory: ImageUrl
+
+	/// Rule-based: quick win if +1 day fixes 40% or more; otherwise compare speed with the slowest promise.
+	measure 'Recommended Action' =
+			VAR _slowest = MAXX ( ALL ( 'Shipping Mode' ), 'Shipping Mode'[Promised Days] )
+			VAR _promise = SELECTEDVALUE ( 'Shipping Mode'[Promised Days] )
+			VAR _slowestActual = CALCULATE ( [Avg Actual Days], ALL ( 'Shipping Mode' ), 'Shipping Mode'[Promised Days] = _slowest )
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( _promise ) || ISBLANK ( [Shipped Orders] ), BLANK (),
+					[Fixed by +1 Day] >= 0.4, "Promise 1 more day",
+					_promise < _slowest && [Avg Actual Days] >= _slowestActual - 0.1, "Speed up or merge",
+					"Reduce variation"
+				)
+		displayFolder: 2 Root cause
+		lineageTag: 84aaaece-d285-58ac-b7d1-4da635eaee64
+
+	/// Promised days under the scenario. Falls back to the no-regret scenario if nothing is selected.
+	measure 'Sim Promise' =
+			SWITCH (
+				SELECTEDVALUE ( 'Shipping Mode'[Shipping Mode] ),
+				"Same Day", SELECTEDVALUE ( 'Promise Same Day'[Days], 1 ),
+				"First Class", SELECTEDVALUE ( 'Promise First Class'[Days], 2 ),
+				"Second Class", SELECTEDVALUE ( 'Promise Second Class'[Days], 2 ),
+				"Standard Class", SELECTEDVALUE ( 'Promise Standard Class'[Days], 4 )
+			)
+		formatString: 0
+		displayFolder: 3 Simulator
+		lineageTag: c9716367-ad10-57a3-a947-2aa1acc202b3
+
+	/// Late orders if the scenario promise had applied to the same deliveries.
+	measure 'Sim Late Orders' =
+			SUMX (
+				VALUES ( 'Shipping Mode'[Shipping Mode] ),
+				VAR _promise = [Sim Promise]
+				RETURN CALCULATE ( [Shipped Orders], Orders[Actual Days] > _promise )
+			)
+		formatString: #,0
+		displayFolder: 3 Simulator
+		lineageTag: 528d21ec-6fbf-5dc1-bd3a-f0c36d33aa25
+
+	/// On-time rate under the scenario.
+	measure 'Sim On-Time Rate' = DIVIDE ( [Shipped Orders] - [Sim Late Orders], [Shipped Orders] )
+		formatString: 0.0%
+		displayFolder: 3 Simulator
+		lineageTag: 1fe5448f-bd4d-582e-8482-6099dfbc8cfb
+
+	/// Late orders today minus late orders under the scenario.
+	measure 'Late Orders Avoided' = [Late Orders] - [Sim Late Orders]
+		formatString: #,0
+		displayFolder: 3 Simulator
+		lineageTag: 830cc8af-2aaf-54e0-a79a-eb47767fced1
+
+	/// Average promise under the scenario. This is the price of the improvement.
+	measure 'Sim Avg Promised Days' = DIVIDE ( SUMX ( VALUES ( 'Shipping Mode'[Shipping Mode] ), [Sim Promise] * [Shipped Orders] ), [Shipped Orders] )
+		formatString: 0.00
+		displayFolder: 3 Simulator
+		lineageTag: ca53be6b-a252-5548-bfc3-4007ef42a11a
+
+	/// Months that contain orders in the current selection.
+	measure 'Months in Scope' = CALCULATE ( DISTINCTCOUNT ( 'Date'[Month] ), CROSSFILTER ( Orders[Order Date], 'Date'[Date], BOTH ) )
+		formatString: 0
+		displayFolder: 3 Simulator
+		lineageTag: fb2c23f7-b424-568f-8326-eeb5b1b2419a
+
+	/// Late orders avoided per year x assumed cost per late order.
+	measure 'Est. Annual Saving' = DIVIDE ( [Late Orders Avoided], [Months in Scope] ) * 12 * SELECTEDVALUE ( 'Late Order Cost'[USD per Late Order], 10 )
+		formatString: $#,0
+		displayFolder: 3 Simulator
+		lineageTag: 20b95b14-3b63-5ece-b145-b7407eac1869
+
+	/// SVG strip using the scenario promise.
+	measure 'Sim Promise vs Reality' =
+			VAR _promise = [Sim Promise]
+			VAR _total = [Shipped Orders]
+			VAR _dots =
+				CONCATENATEX (
+					GENERATESERIES ( 0, 6, 1 ),
+					VAR _d = [Value]
+					VAR _share = DIVIDE ( CALCULATE ( [Shipped Orders], Orders[Actual Days] = _d ), _total, 0 )
+					VAR _x = 30 + _d * 60
+					VAR _colour = IF ( _d > _promise, "rgb(217,72,59)", "rgb(37,125,224)" )
+					RETURN
+						IF (
+							_share > 0,
+							"<circle cx='" & _x & "' cy='24' r='" & FORMAT ( 4 + 17 * SQRT ( _share ), "0.0", "en-US" ) & "' fill='" & _colour & "'/>"
+								& "<text x='" & _x & "' y='58' text-anchor='middle' font-family='Segoe UI' font-size='11' fill='rgb(51,51,51)'>" & _d & "d: " & FORMAT ( _share, "0%", "en-US" ) & "</text>",
+							"<circle cx='" & _x & "' cy='24' r='2' fill='rgb(197,202,211)'/>"
+						),
+					"", [Value], ASC
+				)
+			RETURN
+				IF (
+					HASONEVALUE ( 'Shipping Mode'[Shipping Mode] ) && _total > 0,
+					"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='430' height='64' viewBox='0 0 430 64'>"
+						& "<rect x='2' y='2' width='" & ( 58 + _promise * 60 ) & "' height='44' rx='6' fill='rgb(230,239,251)'/>"
+						& "<line x1='" & ( 60 + _promise * 60 ) & "' x2='" & ( 60 + _promise * 60 ) & "' y1='0' y2='48' stroke='rgb(27,42,65)' stroke-width='2'/>"
+						& _dots & "</svg>"
+				)
+		displayFolder: 3 Simulator
+		lineageTag: 90ec6626-be65-5087-9fbb-94b705fbc900
+		dataCategory: ImageUrl
+
+	/// Sales after discount.
+	measure 'Net Sales' = SUM ( 'Order Lines'[Line Net Sales Amount] )
+		formatString: $#,0
+		displayFolder: 4 Profit
+		lineageTag: c9c5a63b-5938-5a4e-99eb-819d3056c957
+
+	/// Profit as recorded in the source.
+	measure Profit = SUM ( 'Order Lines'[Line Profit Amount] )
+		formatString: $#,0
+		displayFolder: 4 Profit
+		lineageTag: 815ba8c0-812f-5ce4-aab4-45248f8d9c81
+
+	/// Profit / net sales.
+	measure 'Profit Margin' = DIVIDE ( [Profit], [Net Sales] )
+		formatString: 0.0%
+		displayFolder: 4 Profit
+		lineageTag: a02e7b98-8bdd-520c-9ea7-b109f66f8990
+
+	/// Number of order lines.
+	measure 'Order Lines' = COUNTROWS ( 'Order Lines' )
+		formatString: #,0
+		displayFolder: 4 Profit
+		lineageTag: b62e5d1e-716b-5b88-9fb6-916b127ce34c
+
+	/// Lines sold at a loss.
+	measure 'Loss-Making Lines' = CALCULATE ( [Order Lines], 'Order Lines'[Line Profit Amount] < 0 )
+		formatString: #,0
+		displayFolder: 4 Profit
+		lineageTag: eb111ecb-838b-518e-b00b-40c5f78103d5
+
+	/// Share of lines sold at a loss.
+	measure 'Loss-Making Share' = DIVIDE ( [Loss-Making Lines], [Order Lines] )
+		formatString: 0.0%
+		displayFolder: 4 Profit
+		lineageTag: 5e694c64-cee8-5453-9ed2-adb2e065a130
+
+	/// Total loss on loss-making lines, shown as a positive number.
+	measure Losses = - CALCULATE ( [Profit], 'Order Lines'[Line Profit Amount] < 0 )
+		formatString: $#,0
+		displayFolder: 4 Profit
+		lineageTag: e0fc09c5-a98e-53bf-a13c-a7c9fbb8e295
+
+	/// Net sales per order.
+	measure 'Avg Order Value' = DIVIDE ( SUM ( Orders[Net Sales Amount] ), [Orders] )
+		formatString: $#,0
+		displayFolder: 4 Profit
+		lineageTag: df7f6b75-3ff6-562e-b4ff-1f96f7010c5f
+
+	/// Page headline.
+	measure 'Headline Brief' =
+			VAR _easy = CALCULATE ( [Late by Exactly 1 Day], 'Shipping Mode'[Shipping Mode] IN { "Same Day", "First Class" } )
+			RETURN
+				FORMAT ( [Late Rate], "0%", "en-US" ) & " of shipped orders miss the promised date. One extra promised day on First Class and Same Day would remove "
+					& FORMAT ( DIVIDE ( _easy, [Late Orders] ), "0%", "en-US" ) & " of late orders."
+		displayFolder: 5 Narrative
+		lineageTag: d2c8ec5c-50f0-50ee-857f-01cfc134e663
+
+	/// Page headline. The conclusion only shows while the numbers support it.
+	measure 'Headline Root Cause' =
+			VAR _mode = CALCULATE ( [Lens Gap (pp)], REMOVEFILTERS ( Lens ), Lens[Lens] = "Service level" )
+			VAR _region = CALCULATE ( [Lens Gap (pp)], REMOVEFILTERS ( Lens ), Lens[Lens] = "Region" )
+			RETURN
+				"Late rates differ by " & FORMAT ( _mode, "0", "en-US" ) & " points between service levels and by " & FORMAT ( _region, "0", "en-US" ) & " between regions."
+					& IF ( _mode > 2 * _region, " The promise is the problem, not the place." )
+		displayFolder: 5 Narrative
+		lineageTag: 0e0131e8-86cb-54f4-93e5-0ec3f7453602
+
+	/// Page headline.
+	measure 'Headline Simulator' =
+			"This scenario lifts on-time delivery from " & FORMAT ( [On-Time Rate], "0%", "en-US" ) & " to " & FORMAT ( [Sim On-Time Rate], "0%", "en-US" ) & ". The average promise goes from "
+				& FORMAT ( [Avg Promised Days], "0.0", "en-US" ) & " to " & FORMAT ( [Sim Avg Promised Days], "0.0", "en-US" ) & " days."
+		displayFolder: 5 Narrative
+		lineageTag: b7e3b424-965b-5fce-bbe8-c59fc4a4e04c
+
+	/// The mode where one more promised day helps the most orders, starting from the current scenario.
+	measure 'Next Best Lever' =
+			VAR _t =
+				ADDCOLUMNS (
+					VALUES ( 'Shipping Mode'[Shipping Mode] ),
+					"@Gain", VAR _p = [Sim Promise] RETURN CALCULATE ( [Shipped Orders], Orders[Actual Days] = _p + 1 ),
+					"@To", [Sim Promise] + 1
+				)
+			VAR _best = TOPN ( 1, FILTER ( _t, [@Gain] > 0 ), [@Gain], DESC, 'Shipping Mode'[Shipping Mode], ASC )
+			RETURN
+				IF (
+					ISEMPTY ( _best ),
+					"No further gain from a longer promise",
+					MAXX ( _best, 'Shipping Mode'[Shipping Mode] ) & " to " & MAXX ( _best, [@To] ) & " days: " & FORMAT ( MAXX ( _best, [@Gain] ), "#,0", "en-US" ) & " fewer late orders"
+				)
+		displayFolder: 5 Narrative
+		lineageTag: 539c5ba6-5bca-5305-8cc1-6de51fb5b3d8
+
+	/// Page headline.
+	measure 'Headline Profit' =
+			VAR _severe = CALCULATE ( [Losses], 'Order Lines'[Loss Severity Order] <= 2 )
+			VAR _severeLines = CALCULATE ( [Order Lines], 'Order Lines'[Loss Severity Order] <= 2 )
+			RETURN
+				FORMAT ( DIVIDE ( _severe, [Losses] ), "0%", "en-US" ) & " of losses come from " & FORMAT ( DIVIDE ( _severeLines, [Order Lines] ), "0%", "en-US" )
+					& " of order lines. Review those lines first."
+		displayFolder: 5 Narrative
+		lineageTag: 91407b86-6976-5afe-90cd-f104c3b167a4
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 0378aefb-23e3-566b-9c16-25cea712d37a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Placeholder", BLANK () )
+

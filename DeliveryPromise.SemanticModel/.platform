@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "DeliveryPromise"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b238bee9-9995-594e-8e0b-bc3b0e78c25d"
+  }
+}

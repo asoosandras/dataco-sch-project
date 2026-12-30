@@ -1,0 +1,16 @@
+/// What-if parameter: promised days for Standard Class. Disconnected on purpose.
+table 'Promise Standard Class'
+	lineageTag: 041d5e2b-abbe-52eb-9b15-90666e738065
+
+	column Days
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b977a95-9493-54cd-853d-a23cb9fcb1e6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Days]
+
+	partition 'Promise Standard Class' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 4, 6, 1 ), "Days", [Value] )
+

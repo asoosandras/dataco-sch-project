@@ -1,0 +1,16 @@
+/// What-if parameter: promised days for Same Day. Disconnected on purpose.
+table 'Promise Same Day'
+	lineageTag: e1ac4495-885a-5648-a57b-d567547488a5
+
+	column Days
+		dataType: int64
+		formatString: 0
+		lineageTag: f0aaa728-637f-566d-8c92-d1787ad9473b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Days]
+
+	partition 'Promise Same Day' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 0, 2, 1 ), "Days", [Value] )
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "DeliveryPromise"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6a24eb3c-bb86-56be-b2d8-2a020239b916"
+  }
+}

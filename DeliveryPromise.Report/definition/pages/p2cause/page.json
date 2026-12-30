@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "p2cause",
+  "displayName": "Root Cause",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "p2cause_lens",
+      "target": "p2cause_gap",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2cause_lens",
+      "target": "p2cause_days",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2cause_lens",
+      "target": "p2cause_pa",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+/// What-if parameter: assumed cost of one late order. Not in the source data.
+table 'Late Order Cost'
+	lineageTag: be10706c-cf31-58f6-8f0c-cc6c95f70534
+
+	column 'USD per Late Order'
+		dataType: int64
+		formatString: $0
+		lineageTag: 46275a1c-346b-5262-a698-978cba0a341d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [USD per Late Order]
+
+	partition 'Late Order Cost' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( { 5, 10, 15, 20, 30 }, "USD per Late Order", [Value] )
+

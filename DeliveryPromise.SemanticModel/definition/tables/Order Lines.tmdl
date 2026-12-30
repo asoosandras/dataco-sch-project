@@ -1,0 +1,135 @@
+/// Order-line grain. Used for product and profitability analysis.
+table 'Order Lines'
+	lineageTag: 4cdf843c-d74c-5ee4-a4fd-b7e9da3400a0
+
+	column 'Order Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f65452fe-9ab4-56e5-955e-d76732c86d7c
+		summarizeBy: none
+		sourceColumn: Order Key
+
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: fd7f52c2-7ea9-5838-9c7d-5c79055b3136
+		summarizeBy: none
+		sourceColumn: Order Date
+
+	column 'Mode Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f1897b28-c2ce-544b-9762-bc6ac3f9508f
+		summarizeBy: none
+		sourceColumn: Mode Key
+
+	column 'Geo Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 524d0d2f-b869-539b-a271-db066c2aef9e
+		summarizeBy: none
+		sourceColumn: Geo Key
+
+	column 'Segment Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 681fbc40-7e0f-5cdf-ac80-ec2e5131d7d8
+		summarizeBy: none
+		sourceColumn: Segment Key
+
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d9fde783-1b12-5232-a859-3eb6435aaa9f
+		summarizeBy: none
+		sourceColumn: Product Key
+
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fc1f33d0-8a39-5c01-96af-ee0e27f5c4da
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column 'Discount Rate'
+		dataType: double
+		isHidden
+		formatString: 0%
+		lineageTag: cf7133b5-e7cd-592e-8f95-300c4e5da5a0
+		summarizeBy: none
+		sourceColumn: Discount Rate
+
+	column 'Discount Band'
+		dataType: string
+		lineageTag: 2777a8b5-8766-5db0-baaa-d44f7125bcb6
+		summarizeBy: none
+		sourceColumn: Discount Band
+
+	/// Line margin bucket: how much is lost per dollar sold.
+	column 'Loss Severity'
+		dataType: string
+		lineageTag: 96e9b662-3280-5c1b-a2db-193dbf6a87a1
+		summarizeBy: none
+		sourceColumn: Loss Severity
+		sortByColumn: 'Loss Severity Order'
+
+	column 'Loss Severity Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 53dc6437-4ada-575e-9d2d-990e555a2753
+		summarizeBy: none
+		sourceColumn: Loss Severity Order
+
+	column 'Gross Sales Amount'
+		dataType: double
+		isHidden
+		formatString: $#,0.00
+		lineageTag: 32c1fdd6-3380-5c7e-8ed7-ef0d6e6b507a
+		summarizeBy: none
+		sourceColumn: Gross Sales Amount
+
+	column 'Discount Amount'
+		dataType: double
+		isHidden
+		formatString: $#,0.00
+		lineageTag: 9b867451-d0dc-5abb-ab34-a21843bd4ad1
+		summarizeBy: none
+		sourceColumn: Discount Amount
+
+	column 'Line Net Sales Amount'
+		dataType: double
+		isHidden
+		formatString: $#,0.00
+		lineageTag: 4ff6179f-e56e-53ad-92e3-5b4749531078
+		summarizeBy: none
+		sourceColumn: Line Net Sales Amount
+
+	column 'Line Profit Amount'
+		dataType: double
+		isHidden
+		formatString: $#,0.00
+		lineageTag: 15e489c0-85c9-5c29-b7a8-9470d863a7b9
+		summarizeBy: none
+		sourceColumn: Line Profit Amount
+
+	partition 'Order Lines' = m
+		mode: import
+		source =
+				let
+					// DataFolder is the only machine-specific setting in this model
+					Source = Parquet.Document(File.Contents(DataFolder & "\fact_order_lines.parquet")),
+					Renamed = Table.RenameColumns(Source, {{"order_key", "Order Key"}, {"order_date", "Order Date"}, {"mode_key", "Mode Key"}, {"geo_key", "Geo Key"}, {"segment_key", "Segment Key"}, {"product_key", "Product Key"}, {"quantity", "Quantity"}, {"discount_rate", "Discount Rate"}, {"discount_band", "Discount Band"}, {"margin_band", "Loss Severity"}, {"margin_band_order", "Loss Severity Order"}, {"gross_sales", "Gross Sales Amount"}, {"discount", "Discount Amount"}, {"net_sales", "Line Net Sales Amount"}, {"profit", "Line Profit Amount"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Order Key", Int64.Type}, {"Order Date", type date}, {"Mode Key", Int64.Type}, {"Geo Key", Int64.Type}, {"Segment Key", Int64.Type}, {"Product Key", Int64.Type}, {"Quantity", Int64.Type}, {"Discount Rate", type number}, {"Discount Band", type text}, {"Loss Severity", type text}, {"Loss Severity Order", Int64.Type}, {"Gross Sales Amount", type number}, {"Discount Amount", type number}, {"Line Net Sales Amount", type number}, {"Line Profit Amount", type number}})
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

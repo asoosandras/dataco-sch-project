@@ -1,0 +1,40 @@
+/// Disconnected helper: every way to slice lateness, so root causes can be compared side by side.
+table Lens
+	lineageTag: 070ba34b-c127-5f64-832f-bbffafa853d3
+
+	column Lens
+		dataType: string
+		lineageTag: 7d25875a-c6c5-5511-aeec-9061a5f715a1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Lens]
+		sortByColumn: 'Lens Order'
+
+	column Item
+		dataType: string
+		lineageTag: aa55d159-9889-50ec-ae33-e84fbc6e8798
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Item]
+
+	column 'Lens Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8a6e1954-c0c4-55cf-a0f8-1b33d402a9b5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Lens Order]
+
+	partition Lens = calculated
+		mode: import
+		source =
+				UNION (
+					SELECTCOLUMNS ( VALUES ( 'Shipping Mode'[Shipping Mode] ), "Lens", "Service level", "Item", 'Shipping Mode'[Shipping Mode], "Lens Order", 1 ),
+					SELECTCOLUMNS ( VALUES ( Geography[Region] ), "Lens", "Region", "Item", Geography[Region], "Lens Order", 2 ),
+					SELECTCOLUMNS ( VALUES ( 'Date'[Quarter] ), "Lens", "Quarter", "Item", 'Date'[Quarter], "Lens Order", 3 ),
+					SELECTCOLUMNS ( VALUES ( 'Date'[Weekday] ), "Lens", "Weekday", "Item", 'Date'[Weekday], "Lens Order", 4 ),
+					SELECTCOLUMNS ( VALUES ( Geography[Market] ), "Lens", "Market", "Item", Geography[Market], "Lens Order", 5 ),
+					SELECTCOLUMNS ( VALUES ( Segment[Segment] ), "Lens", "Segment", "Item", Segment[Segment], "Lens Order", 6 )
+				)
+

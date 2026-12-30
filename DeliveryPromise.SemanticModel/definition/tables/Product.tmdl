@@ -1,0 +1,43 @@
+/// Product, category and department. Filters Order Lines only.
+table Product
+	lineageTag: 6b79b776-58d5-5176-b8ba-02e294c18237
+
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bd1a61c0-9d64-5e8e-a07e-3c46b69bda26
+		summarizeBy: none
+		sourceColumn: Product Key
+
+	column Product
+		dataType: string
+		lineageTag: 213a50f3-8e3d-545a-a60b-b2eaaa735c77
+		summarizeBy: none
+		sourceColumn: Product
+
+	column Category
+		dataType: string
+		lineageTag: f6dceb3d-abfc-5454-ac4b-cb01a8788aca
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Department
+		dataType: string
+		lineageTag: bf7a5a0c-5d5d-59aa-9206-01770eb4aac1
+		summarizeBy: none
+		sourceColumn: Department
+
+	partition Product = m
+		mode: import
+		source =
+				let
+					// DataFolder is the only machine-specific setting in this model
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_product.parquet")),
+					Renamed = Table.RenameColumns(Source, {{"product_key", "Product Key"}, {"product", "Product"}, {"category", "Category"}, {"department", "Department"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Product Key", Int64.Type}, {"Product", type text}, {"Category", type text}, {"Department", type text}})
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

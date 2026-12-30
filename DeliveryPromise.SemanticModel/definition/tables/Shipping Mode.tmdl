@@ -1,0 +1,39 @@
+/// One row per service level, with the delivery promise made to the customer.
+table 'Shipping Mode'
+	lineageTag: 1dd2dffc-a476-5054-9797-a3b5749eb7cc
+
+	column 'Mode Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ce423b24-54b7-5f73-8504-0b4fedc8f318
+		summarizeBy: none
+		sourceColumn: Mode Key
+
+	column 'Shipping Mode'
+		dataType: string
+		lineageTag: 5e310a89-f1fa-5281-afdd-52146ddf0623
+		summarizeBy: none
+		sourceColumn: Shipping Mode
+		sortByColumn: 'Promised Days'
+
+	column 'Promised Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: abbc9fa1-3398-5364-b213-d63dd9f4e03d
+		summarizeBy: none
+		sourceColumn: Promised Days
+
+	partition 'Shipping Mode' = m
+		mode: import
+		source =
+				let
+					// DataFolder is the only machine-specific setting in this model
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_shipping_mode.parquet")),
+					Renamed = Table.RenameColumns(Source, {{"mode_key", "Mode Key"}, {"shipping_mode", "Shipping Mode"}, {"promised_days", "Promised Days"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Mode Key", Int64.Type}, {"Shipping Mode", type text}, {"Promised Days", Int64.Type}})
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,6 @@
+/// Full path of the repository's data folder. Change this after cloning.
+expression DataFolder = "C:\hazik\munka\kuka\dataco sch\delivery-promise-control-tower\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a2a2432b-bb7d-586b-9349-b6c0b7f6e2cf
+
+	annotation PBI_ResultType = Text
+

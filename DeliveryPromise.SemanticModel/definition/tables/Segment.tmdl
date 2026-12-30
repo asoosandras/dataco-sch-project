@@ -1,0 +1,31 @@
+/// Customer segment.
+table Segment
+	lineageTag: 29283cff-c34e-525a-b3df-20c03e86dcd1
+
+	column 'Segment Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ef116fb5-b0b8-52cd-bdba-aacb4714e8d3
+		summarizeBy: none
+		sourceColumn: Segment Key
+
+	column Segment
+		dataType: string
+		lineageTag: 0dcb7594-ad8d-5a9d-9b6e-23b42110830f
+		summarizeBy: none
+		sourceColumn: Segment
+
+	partition Segment = m
+		mode: import
+		source =
+				let
+					// DataFolder is the only machine-specific setting in this model
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_segment.parquet")),
+					Renamed = Table.RenameColumns(Source, {{"segment_key", "Segment Key"}, {"segment", "Segment"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Segment Key", Int64.Type}, {"Segment", type text}})
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "p1brief",
+    "p2cause",
+    "p3sim",
+    "p4profit",
+    "p5orders"
+  ],
+  "activePageName": "p1brief"
+}

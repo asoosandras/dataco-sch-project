@@ -1,0 +1,16 @@
+/// What-if parameter: promised days for Second Class. Disconnected on purpose.
+table 'Promise Second Class'
+	lineageTag: 41a0c8dc-d839-59c4-8393-03603e8a2d3c
+
+	column Days
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c7a3cfb-2b16-5190-abf3-c607950e8b67
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Days]
+
+	partition 'Promise Second Class' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 2, 6, 1 ), "Days", [Value] )
+

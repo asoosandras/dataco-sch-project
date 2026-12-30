@@ -1,0 +1,36 @@
+relationship 206eeb34-3601-5bba-a298-0380d6a5a516
+	fromColumn: Orders.'Order Date'
+	toColumn: Date.Date
+
+relationship 21bb317c-963e-5b5e-88c4-421e111ee5d3
+	fromColumn: Orders.'Mode Key'
+	toColumn: 'Shipping Mode'.'Mode Key'
+
+relationship 3f3b932a-2286-50e1-b5cd-86daf85bfe58
+	fromColumn: Orders.'Geo Key'
+	toColumn: Geography.'Geo Key'
+
+relationship 707435bc-872b-5949-9142-e9de7a45c00f
+	fromColumn: Orders.'Segment Key'
+	toColumn: Segment.'Segment Key'
+
+relationship 95efd9df-0971-5625-a516-e71fa1af88bf
+	fromColumn: 'Order Lines'.'Order Date'
+	toColumn: Date.Date
+
+relationship 803ed2ce-c52f-594a-82a2-e0255c8b966c
+	fromColumn: 'Order Lines'.'Mode Key'
+	toColumn: 'Shipping Mode'.'Mode Key'
+
+relationship b0d42d13-9b46-5842-b7fd-329494358667
+	fromColumn: 'Order Lines'.'Geo Key'
+	toColumn: Geography.'Geo Key'
+
+relationship d9e56c29-9f6f-5932-bd27-1a1d71ee4946
+	fromColumn: 'Order Lines'.'Segment Key'
+	toColumn: Segment.'Segment Key'
+
+relationship 9d7e9101-254f-5325-8512-65ad704d88e6
+	fromColumn: 'Order Lines'.'Product Key'
+	toColumn: Product.'Product Key'
+

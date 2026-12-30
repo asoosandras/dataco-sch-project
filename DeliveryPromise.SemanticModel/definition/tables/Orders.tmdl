@@ -1,0 +1,109 @@
+/// Order grain: one row per order. All service-level measures use this table.
+table Orders
+	lineageTag: 6a7db489-fa42-55d2-85ad-391aad174cd2
+
+	column 'Order Key'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a339cbb-f63e-5829-9ba8-cd6725dd5e51
+		summarizeBy: none
+		sourceColumn: Order Key
+
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 6e7be4be-544d-5661-b9bd-7f82da6a2938
+		summarizeBy: none
+		sourceColumn: Order Date
+
+	column 'Mode Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 31fb504d-fa1b-5f66-961a-5a0a09195a34
+		summarizeBy: none
+		sourceColumn: Mode Key
+
+	column 'Geo Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f30a185e-925f-5ad0-a187-524666420292
+		summarizeBy: none
+		sourceColumn: Geo Key
+
+	column 'Segment Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 53d56e35-4581-5780-9b20-2e3340b64d21
+		summarizeBy: none
+		sourceColumn: Segment Key
+
+	column 'Actual Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c5c95b3-d5d8-599f-a239-97c2530631fb
+		summarizeBy: none
+		sourceColumn: Actual Days
+
+	/// Actual minus promised days. Above zero = late.
+	column 'Days Over Promise'
+		dataType: int64
+		formatString: +0;-0;0
+		lineageTag: a13e0976-1eb8-523f-9fb7-61f780692171
+		summarizeBy: none
+		sourceColumn: Days Over Promise
+
+	column 'Delivery Status'
+		dataType: string
+		lineageTag: 88a55aef-dc7b-50e8-8624-6af9e71f0efa
+		summarizeBy: none
+		sourceColumn: Delivery Status
+
+	column 'Is Shipped'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 989ce939-ddb6-5579-843f-1832a9429475
+		summarizeBy: none
+		sourceColumn: Is Shipped
+
+	column 'Net Sales Amount'
+		dataType: double
+		isHidden
+		formatString: $#,0.00
+		lineageTag: 1ca12f3f-978d-59c8-a6e4-f001f3b76736
+		summarizeBy: none
+		sourceColumn: Net Sales Amount
+
+	column 'Profit Amount'
+		dataType: double
+		isHidden
+		formatString: $#,0.00
+		lineageTag: a5760637-5cb0-50c3-b942-66addeac9b7e
+		summarizeBy: none
+		sourceColumn: Profit Amount
+
+	column 'Line Count'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5e0a6e6b-bf10-5c50-877f-d13dfd5ae0ac
+		summarizeBy: none
+		sourceColumn: Line Count
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+					// DataFolder is the only machine-specific setting in this model
+					Source = Parquet.Document(File.Contents(DataFolder & "\fact_orders.parquet")),
+					Renamed = Table.RenameColumns(Source, {{"order_key", "Order Key"}, {"order_date", "Order Date"}, {"mode_key", "Mode Key"}, {"geo_key", "Geo Key"}, {"segment_key", "Segment Key"}, {"actual_days", "Actual Days"}, {"days_over_promise", "Days Over Promise"}, {"delivery_status", "Delivery Status"}, {"is_shipped", "Is Shipped"}, {"net_sales", "Net Sales Amount"}, {"profit", "Profit Amount"}, {"line_count", "Line Count"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Order Key", Int64.Type}, {"Order Date", type date}, {"Mode Key", Int64.Type}, {"Geo Key", Int64.Type}, {"Segment Key", Int64.Type}, {"Actual Days", Int64.Type}, {"Days Over Promise", Int64.Type}, {"Delivery Status", type text}, {"Is Shipped", Int64.Type}, {"Net Sales Amount", type number}, {"Profit Amount", type number}, {"Line Count", Int64.Type}})
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,204 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 999.48096420341756,
+            "y": 241.10203156591945
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "e42fce92-cf70-58c2-ae74-d7cea1bc3e57",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 765.48096420341756,
+            "y": -50
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "30674354-638b-5cdb-b6fb-a2e05e84df7f",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 681.74354959813559,
+            "y": 579.56537483194973
+          },
+          "nodeIndex": "Geography",
+          "nodeLineageTag": "08e75809-4ba7-5b69-bde2-a441f56d0bec",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1283.4809642034174,
+            "y": 291.10203156591945
+          },
+          "nodeIndex": "Late Order Cost",
+          "nodeLineageTag": "be10706c-cf31-58f6-8f0c-cc6c95f70534",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1567.4809642034174,
+            "y": 315.10203156591945
+          },
+          "nodeIndex": "Lens",
+          "nodeLineageTag": "070ba34b-c127-5f64-832f-bbffafa853d3",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.10542319089143,
+            "y": 227.01867417856351
+          },
+          "nodeIndex": "Order Lines",
+          "nodeLineageTag": "4cdf843c-d74c-5ee4-a4fd-b7e9da3400a0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 625.33117498559216,
+            "y": 227.25758780781143
+          },
+          "nodeIndex": "Orders",
+          "nodeLineageTag": "6a7db489-fa42-55d2-85ad-391aad174cd2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 380.34898121680453
+          },
+          "nodeIndex": "Product",
+          "nodeLineageTag": "6b79b776-58d5-5176-b8ba-02e294c18237",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1851.4809642034174,
+            "y": 291.10203156591945
+          },
+          "nodeIndex": "Promise First Class",
+          "nodeLineageTag": "cdbe7b89-0ef6-5419-8125-9a2b87a4b01b",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2135.4809642034174,
+            "y": 291.10203156591945
+          },
+          "nodeIndex": "Promise Same Day",
+          "nodeLineageTag": "e1ac4495-885a-5648-a57b-d567547488a5",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2419.4809642034174,
+            "y": 291.10203156591945
+          },
+          "nodeIndex": "Promise Second Class",
+          "nodeLineageTag": "41a0c8dc-d839-59c4-8393-03603e8a2d3c",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2703.4809642034174,
+            "y": 291.10203156591945
+          },
+          "nodeIndex": "Promise Standard Class",
+          "nodeLineageTag": "041d5e2b-abbe-52eb-9b15-90666e738065",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 453.50913495321277,
+            "y": 46.42927416583484
+          },
+          "nodeIndex": "Segment",
+          "nodeLineageTag": "29283cff-c34e-525a-b3df-20c03e86dcd1",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 385.54130184329085,
+            "y": 580.20406313183889
+          },
+          "nodeIndex": "Shipping Mode",
+          "nodeLineageTag": "1dd2dffc-a476-5054-9797-a3b5749eb7cc",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Az összes tábla",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Az összes tábla",
+  "defaultDiagram": "Az összes tábla"
+}

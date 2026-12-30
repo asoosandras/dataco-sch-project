@@ -1,0 +1,37 @@
+/// Destination market and region.
+table Geography
+	lineageTag: 08e75809-4ba7-5b69-bde2-a441f56d0bec
+
+	column 'Geo Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7240260c-7531-5966-b8d8-f562f8de1806
+		summarizeBy: none
+		sourceColumn: Geo Key
+
+	column Market
+		dataType: string
+		lineageTag: ba7f56ea-f3d0-5d9d-87eb-20850887447c
+		summarizeBy: none
+		sourceColumn: Market
+
+	column Region
+		dataType: string
+		lineageTag: 69162a1b-f439-5fe1-b831-3bdfe02590be
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Geography = m
+		mode: import
+		source =
+				let
+					// DataFolder is the only machine-specific setting in this model
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_geography.parquet")),
+					Renamed = Table.RenameColumns(Source, {{"geo_key", "Geo Key"}, {"market", "Market"}, {"region", "Region"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Geo Key", Int64.Type}, {"Market", type text}, {"Region", type text}})
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

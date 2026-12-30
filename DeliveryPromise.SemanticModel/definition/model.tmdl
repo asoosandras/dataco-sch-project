@@ -1,0 +1,30 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table Orders
+ref table 'Order Lines'
+ref table Date
+ref table 'Shipping Mode'
+ref table Geography
+ref table Segment
+ref table Product
+ref table 'Promise Same Day'
+ref table 'Promise First Class'
+ref table 'Promise Second Class'
+ref table 'Promise Standard Class'
+ref table 'Late Order Cost'
+ref table Lens
+
+ref cultureInfo en-US
+

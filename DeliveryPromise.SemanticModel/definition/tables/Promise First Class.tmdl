@@ -1,0 +1,16 @@
+/// What-if parameter: promised days for First Class. Disconnected on purpose.
+table 'Promise First Class'
+	lineageTag: cdbe7b89-0ef6-5419-8125-9a2b87a4b01b
+
+	column Days
+		dataType: int64
+		formatString: 0
+		lineageTag: 53b3b45a-75a0-5526-8585-788c9022b59d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Days]
+
+	partition 'Promise First Class' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 1, 4, 1 ), "Days", [Value] )
+

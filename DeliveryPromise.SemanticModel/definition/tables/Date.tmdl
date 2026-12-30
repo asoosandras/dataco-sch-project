@@ -1,0 +1,66 @@
+/// Marked date table, derived from the first and last order date.
+table Date
+	lineageTag: 30674354-638b-5cdb-b6fb-a2e05e84df7f
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: f2c6451a-d53d-5daf-bd0b-4a5f6ca8287f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f108e27-a907-5167-b797-4f81c6084aec
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column Quarter
+		dataType: string
+		lineageTag: 8d9b40f4-2747-592f-aed1-ed58e8f5e1ae
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 41f654a1-4fac-5404-85f8-fead3140d645
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+	column Weekday
+		dataType: string
+		lineageTag: 97dee4aa-f1d6-52b1-9c51-161645d87bcb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday]
+		sortByColumn: 'Weekday No'
+
+	column 'Weekday No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6244e2df-79df-53f2-bc04-d30d3dd5b746
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday No]
+
+	partition Date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+					CALENDAR ( MIN ( Orders[Order Date] ), MAX ( Orders[Order Date] ) ),
+					"Year", YEAR ( [Date] ),
+					"Quarter", YEAR ( [Date] ) & " Q" & QUARTER ( [Date] ),
+					"Month", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+					"Weekday", FORMAT ( [Date], "ddd", "en-US" ),
+					"Weekday No", WEEKDAY ( [Date], 2 )
+				)
+
